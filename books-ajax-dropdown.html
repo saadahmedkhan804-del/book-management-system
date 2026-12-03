@@ -1,0 +1,122 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Sci-Fi Books AJAX Dropdown</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h1>Sci-Fi Books Collection</h1>
+
+    <p>Select a book from the dynamically loaded dropdown.</p>
+
+    <div class="dropdown" id="myDropdown">
+
+        <button class="btn btn-primary dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            Select a Book
+        </button>
+
+        <ul class="dropdown-menu" id="myList">
+        </ul>
+
+    </div>
+
+    <div id="selectedBook" class="alert alert-info mt-3 d-none">
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+const myDropdown = document.getElementById('myDropdown');
+
+myDropdown.addEventListener('show.bs.dropdown', event => {
+
+    const myList = document.getElementById('myList');
+
+    // Display loading spinner
+    myList.innerHTML = `
+        <li class="dropdown-item">
+            <span class="spinner-border spinner-border-sm"
+                  role="status"></span>
+            Loading books...
+        </li>
+    `;
+
+    // Fetch books from PHP server
+    fetch('ajax.php')
+
+    // Convert response to JSON
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+        return response.json();
+    })
+
+    .then(response => {
+
+        // Clear previous list
+        myList.innerHTML = '';
+
+        // Display books
+        response.forEach(book => {
+
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+
+            a.textContent = book.book_name;
+            a.href = "book-details.php?id=" +
+                     encodeURIComponent(book.book_id);
+
+            a.classList.add("dropdown-item");
+
+            li.appendChild(a);
+            myList.appendChild(li);
+
+        });
+
+        if (response.length === 0) {
+            const li = document.createElement("li");
+            li.textContent = "No books available.";
+            li.className = "dropdown-item";
+            myList.appendChild(li);
+        }
+
+    })
+
+    .catch(error => {
+
+        myList.innerHTML = '';
+
+        const li = document.createElement("li");
+        li.textContent = "Unable to load books.";
+        li.className = "dropdown-item text-danger";
+
+        myList.appendChild(li);
+
+        console.error(error);
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

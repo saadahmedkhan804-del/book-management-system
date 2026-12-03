@@ -1,0 +1,162 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Sci-Fi Books AJAX Modal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h1>Sci-Fi Books</h1>
+
+    <p>View books using an AJAX Bootstrap Modal.</p>
+
+    <!-- Button to open modal -->
+    <button type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#exampleModal">
+        View All Books
+    </button>
+
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Sci-Fi Books Collection
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <table class="table table-striped"
+                           id="ajaxContent">
+
+                        <thead>
+                            <tr>
+                                <th>Book Name</th>
+                                <th>Author</th>
+                                <th>Genre</th>
+                            </tr>
+                        </thead>
+
+                        <tbody></tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Close
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+// Listen for Bootstrap modal opening
+const myModalEl = document.getElementById('exampleModal');
+
+myModalEl.addEventListener('show.bs.modal', event => {
+
+    const table = document.getElementById("ajaxContent");
+
+    // Display loading spinner
+    table.innerHTML = `
+        <tbody>
+            <tr>
+                <td colspan="3">
+                    <div class="spinner-border text-primary"
+                         role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    Loading books...
+                </td>
+            </tr>
+        </tbody>
+    `;
+
+    // Fetch books from our PHP server
+    fetch('ajax.php')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+            return response.json();
+        })
+
+        .then(response => {
+
+            // Clear previous results
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Book Name</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+
+            const tbody = table.querySelector("tbody");
+
+            // Add books to table
+            response.forEach(book => {
+
+                const row = tbody.insertRow();
+
+                row.insertCell().textContent = book.book_name;
+                row.insertCell().textContent = book.author;
+                row.insertCell().textContent = book.genre;
+
+            });
+
+        })
+
+        .catch(error => {
+            table.textContent = "Unable to load books. Please try again.";
+            console.error(error);
+        });
+
+});
+
+</script>
+
+</body>
+</html>

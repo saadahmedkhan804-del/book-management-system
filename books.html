@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Sci-Fi Books</title>
+</head>
+<body>
+    <h1>My Sci-Fi Books Collection</h1>
+
+    <p>{{ num_rows }} book(s) were returned.</p>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Book Name</th>
+            <th>Author</th>
+            <th>Genre</th>
+            <th>Published Date</th>
+            <th>Rating</th>
+        </tr>
+
+        {% for item in results %}
+        <tr>
+            <td>{{ item.book_name }}</td>
+            <td>{{ item.author }}</td>
+            <td>{{ item.genre }}</td>
+            <td>{{ item.published_date }}</td>
+            <td>{{ item.rating }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
